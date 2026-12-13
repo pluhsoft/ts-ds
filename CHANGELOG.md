@@ -6,6 +6,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-13
+
 ### Changed
 
 - Documentation moved to https://pluhsoft.com/open-source/ts-ds; the GitHub Pages site and the Vue
