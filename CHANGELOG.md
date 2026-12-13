@@ -11,6 +11,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Documentation moved to https://pluhsoft.com/open-source/ts-ds; the GitHub Pages site and the Vue
   visualizer were removed. The usage guide is now in the README.
 
+## [2.1.0] - 2026-09-26
+
 ### Added
 
 - Searching: `linearSearch`, `binarySearch`, `exponentialSearch`, `interpolationSearch` (first
