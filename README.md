@@ -6,9 +6,8 @@ A powerful, convenient and lightweight library of data structures and algorithms
 
 This library provides optimized implementations of popular data structures and algorithms that every developer needs. Written in TypeScript with full type support.
 
-📖 **Documentation: [pluhsoft.github.io/ts-ds](https://pluhsoft.github.io/ts-ds/)** — every algorithm
-explained step by step, in English, Русский, Português and Español, with an
-[interactive visualizer](https://pluhsoft.github.io/ts-ds/visualizer).
+📖 **Documentation: [pluhsoft.com/open-source/ts-ds](https://pluhsoft.com/open-source/ts-ds)** — every
+algorithm explained step by step, with an interactive visualizer.
 
 ## 📦 Installation
 
@@ -49,25 +48,156 @@ import { trace } from 'ts-ds/trace'; // tracing only
 const { quickSort } = require('ts-ds'); // CommonJS
 ```
 
-Every sorting function sorts the array **in place** and **returns nothing** (`void`), like
-`list.sort()` in Python or `Arrays.sort()` in Java. A function either changes data or returns a
-result, never both ([command–query separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation)),
-so `const sorted = quickSort(data)` is a type error instead of a hidden bug.
+### Your first sort
 
-### Tracing
+```ts
+import { quickSort } from 'ts-ds';
 
-`trace` records every comparison, swap and write of an algorithm without changing it — for
-visualizations and lab work. `sortingAlgorithms` describes every algorithm (complexity, stability).
-
-```typescript
-import { bubbleSort, trace } from 'ts-ds';
-
-const { steps, stats } = trace(bubbleSort, [3, 1, 2]);
-// stats: { comparisons: 3, reads: 10, writes: 4, swaps: 2 }
-// steps: [{ type: 'compare', values: [3, 1], indices: [0, 1], result: 1 }, { type: 'swap', i: 0, j: 1 }, …]
+const numbers = [5, 2, 4, 6, 1, 3];
+quickSort(numbers);
+console.log(numbers); // [1, 2, 3, 4, 5, 6]
 ```
 
-See [Tracing and metadata](https://pluhsoft.github.io/ts-ds/guide/tracing).
+> **Warning: sorting changes the array.**
+>
+> Every sorting function sorts the array **in place** and returns nothing (`void`). This is the same
+> convention as `list.sort()` in Python or `Arrays.sort()` in Java: a function either changes data or
+> returns a result, never both ([command–query separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation)).
+>
+> ```ts
+> const sorted = quickSort(numbers); // TypeScript error: quickSort returns void
+> ```
+>
+> To keep the original array, sort a copy:
+>
+> ```ts
+> const copy = [...numbers];
+> quickSort(copy);
+> ```
+
+### Custom order
+
+Comparison sorts take an optional comparator, exactly like `Array.prototype.sort`: it returns a
+negative number if `a` goes first, a positive number if `b` goes first, and `0` if they are equal.
+
+```ts
+import { mergeSort } from 'ts-ds';
+
+const people = [
+  { name: 'Ann', age: 30 },
+  { name: 'Bob', age: 20 },
+  { name: 'Eve', age: 30 },
+];
+
+mergeSort(people, (a, b) => a.age - b.age);
+// Bob (20), Ann (30), Eve (30) — merge sort is stable, so Ann stays before Eve
+
+mergeSort(people, (a, b) => b.age - a.age); // descending
+```
+
+Without a comparator values are sorted in ascending order with `<`. Strings are compared by UTF-16
+code units (`'B' < 'a'`); use `(a, b) => a.localeCompare(b)` for alphabetical order. `NaN` goes to
+the end.
+
+### Ways to import
+
+```ts
+import { quickSort, heapSort } from 'ts-ds'; // named functions
+import { sort } from 'ts-ds'; // all algorithms: sort.quick, sort.heap, …
+import { quickSort } from 'ts-ds/sort'; // sorting only
+const { quickSort } = require('ts-ds'); // CommonJS
+```
+
+Named imports let bundlers drop the algorithms you don't use. The `sort` object is convenient for
+experiments and comparisons, but always includes every algorithm.
+
+### Tracing and metadata
+
+`trace` runs any sorting function and records every comparison and every change of the array —
+without changing the algorithm. It is the basis for visualizations and a handy tool for lab work:
+count comparisons, check a hand-made trace, compare algorithms on the same data.
+
+```ts
+import { bubbleSort, trace } from 'ts-ds';
+
+const { input, output, steps, stats } = trace(bubbleSort, [3, 1, 2]);
+
+output; // [1, 2, 3] — the input array is not modified
+stats; // { comparisons: 3, reads: 10, writes: 4, swaps: 2 }
+steps;
+// [
+//   { type: 'compare', values: [3, 1], indices: [0, 1], result: 1 },
+//   { type: 'swap', i: 0, j: 1 },
+//   { type: 'compare', values: [3, 2], indices: [1, 2], result: 1 },
+//   { type: 'swap', i: 1, j: 2 },
+//   { type: 'compare', values: [1, 2], indices: [0, 1], result: -1 },
+// ]
+```
+
+Steps are of three kinds:
+
+| Step      | Meaning                                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
+| `compare` | The comparator was called with `values`; `indices` are their positions in the array.                       |
+| `swap`    | Elements at `i` and `j` were exchanged.                                                                    |
+| `write`   | `value` was written at `index` (a shift in insertion sort, a merge step, …); `previous` is what was there. |
+
+#### Replay
+
+`replay(input, steps, count)` returns the array after the first `count` steps — every frame of an
+animation:
+
+```ts
+import { replay } from 'ts-ds';
+
+replay(input, steps, 0); // [3, 1, 2]
+replay(input, steps, 2); // [1, 3, 2] — after the first swap
+replay(input, steps); // [1, 2, 3]
+```
+
+#### Compare algorithms
+
+`sortingAlgorithms` describes every algorithm: name, complexity, stability, whether it sorts in
+place. Together with `trace` it gives a comparison table in a few lines:
+
+```ts
+import { sortingAlgorithms, trace } from 'ts-ds';
+
+const data = [5, 2, 4, 6, 1, 3];
+for (const algorithm of sortingAlgorithms) {
+  if (algorithm.kind === 'comparison') {
+    const { stats } = trace(algorithm.sort, data);
+    console.log(algorithm.name, algorithm.complexity.average, stats.comparisons, stats.swaps);
+  }
+}
+```
+
+| Algorithm      | Average    | Comparisons | Swaps | Writes |
+| -------------- | ---------- | ----------- | ----- | ------ |
+| Bubble sort    | O(n²)      | 15          | 9     | 18     |
+| Selection sort | O(n²)      | 15          | 3     | 6      |
+| Insertion sort | O(n²)      | 12          | 0     | 14     |
+| Shell sort     | O(n^1.25)  | 11          | 0     | 12     |
+| Merge sort     | O(n log n) | 16          | 0     | 16     |
+| Quick sort     | O(n log n) | 21          | 9     | 22     |
+| Heap sort      | O(n log n) | 16          | 11    | 22     |
+
+On six elements the "fast" algorithms are not faster yet — the difference appears on large arrays.
+Try `n = 1000`.
+
+#### How it works
+
+The array is wrapped in a [`Proxy`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Proxy)
+that sees every read and write, and the comparator in a function that counts calls. The algorithms
+are exactly the same functions you import, so the trace shows what really happens — and without
+`trace` they run with no overhead.
+
+Limitations:
+
+- `indices` of a comparison are empty when a value does not come straight from the array: quick
+  sort compares with a saved pivot, merge sort with elements of its buffer.
+- Counting and radix sort do their work in auxiliary arrays; the trace shows only how the result is
+  written back.
 
 ## 📋 Implementation Checklist
 
@@ -221,14 +351,14 @@ See [Tracing and metadata](https://pluhsoft.github.io/ts-ds/guide/tracing).
   order is ascending; strings are compared by UTF-16 code units, `NaN` goes to the end.
 - Counting and radix sort work with integers only (negative values are allowed) and throw a
   `TypeError` otherwise. `k` is `max - min + 1`, `d` is the number of decimal digits.
-- Each algorithm has a page on the [documentation site](https://pluhsoft.github.io/ts-ds/sorting/)
+- Each algorithm has a page on the [documentation site](https://pluhsoft.com/open-source/ts-ds)
   with the idea, pseudocode, a worked example and complexity analysis.
 
 #### Searching Algorithms
 
 `linearSearch`, `binarySearch`, `exponentialSearch`, `interpolationSearch`, `lowerBound`,
 `upperBound` — return the index of the first match or `-1`. See
-[Searching](https://pluhsoft.github.io/ts-ds/search/).
+[the documentation](https://pluhsoft.com/open-source/ts-ds).
 
 ## 📄 License
 
