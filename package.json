@@ -1,6 +1,6 @@
 {
   "name": "ts-ds",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Data structure and algorithm in TypeScript",
   "type": "module",
   "sideEffects": false,
@@ -79,9 +79,9 @@
   "author": "Andrei Pliukhaev",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/pluhsoft/ts-ds/issues"
+    "url": "https://pluhsoft.com/open-source/ts-ds"
   },
-  "homepage": "https://github.com/pluhsoft/ts-ds#readme",
+  "homepage": "https://pluhsoft.com/open-source/ts-ds",
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@types/node": "^24.19.0",
